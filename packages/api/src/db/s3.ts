@@ -1,8 +1,8 @@
 
 import { CreateBucketCommand, GetObjectCommand, HeadBucketCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
-const accessKeyId = process.env.MINIO_ACCESS_KEY || "minioadmin";
-const secretAccessKey = process.env.MINIO_SECRET_KEY || "minioadmin";
+const accessKeyId = process.env.S3_ACCESS_KEY_ID || "minioadmin";
+const secretAccessKey = process.env.S3_SECRET_KEY || "minioadmin";
 const endpoint = process.env.S3_ENDPOINT || "http://localhost:9000";
 
 
@@ -17,7 +17,7 @@ export const s3 = new S3Client({
 });
 
 
-const BUCKETS = {
+export const BUCKETS = {
     TESTCASES: "oj-testcases",
     SUBMISSIONS: "oj-submissions",
 } as const;

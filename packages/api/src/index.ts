@@ -3,6 +3,7 @@ import { authRouter } from "./routes/auth.route.ts";
 import { problemRouter } from "./routes/problem.route.ts";
 import { errorHandler } from "./middleware/error.middleware.ts";
 import cookieParser from "cookie-parser";
+import { initStorage } from "./db/s3.ts";
 
 const app = express();
 app.use(express.json());
@@ -22,6 +23,7 @@ app.get("/", (req, res) => {
 
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-    console.log("Hello world");
+app.listen(PORT, async () => {
+    await initStorage();
+    console.log(`Listening on port ${PORT}`);
 });
