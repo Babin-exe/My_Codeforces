@@ -3,6 +3,7 @@ import { problems, problemVersions } from "../db/schema.ts";
 import { eq, and, or, isNull, gte, lte, ilike, countDistinct, asc, count } from "drizzle-orm";
 import { AppError } from "../utils/app-error.ts";
 import type { CreateProblemInput, ProblemIdParamSchema, SearchProblemsQuerySchema } from "../validators/problem.validators.ts";
+import type { SubmissionRequestType } from "../validators/submission.validator.ts";
 
 /*
 
@@ -188,3 +189,13 @@ export async function searchProblems(query: SearchProblemsQuerySchema) {
   };
 };
 
+
+
+export async function submitProblem(data: SubmissionRequestType) {
+
+
+
+
+
+
+};

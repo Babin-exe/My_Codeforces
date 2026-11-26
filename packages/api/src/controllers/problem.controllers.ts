@@ -1,7 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
-import { createProblem, getProblemById, getProblemBySlug, searchProblems } from "../services/problem.services.ts";
+import { createProblem, getProblemById, getProblemBySlug, searchProblems, submitProblem } from "../services/problem.services.ts";
 import { AppError } from "../utils/app-error.ts";
 import type { CreateProblemInput, ProblemIdParamSchema, ProblemSlugParamSchema, SearchProblemsQuerySchema } from "../validators/problem.validators.ts";
+import type { SubmissionRequestType } from "../validators/submission.validator.ts";
 
 
 
@@ -96,7 +97,22 @@ export async function getProblemByIdHandler(req: Request, res: Response, next: N
     next(error);
   }
 
-}; 
-
+};
 
 // problem return is giving all the data from db, cut it .
+
+export async function submitProblemHandler(req: Request, res: Response, next: NextFunction) {
+
+  try {
+
+    if (!req.user) { throw new AppError(401, "Not authenticated"); }
+
+
+    const submissionInfo = req.body as SubmissionRequestType;
+
+    const result = await submitProblem(submissionInfo);
+
+    return res.status(200).json({ success: true, message: "Problem submitted successfully", data: result })
+
+  } catch (error) { next(error); }
+}

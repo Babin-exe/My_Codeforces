@@ -60,5 +60,5 @@ export function getLanguage(id: string): LanguageInfo | undefined {
 };
 
 export function getSupportedLanguageIds(): LanguageKeys[] {
-    return Object.keys(Languages) as LanguageKeys[];
+    return Object.keys(Languages) as [LanguageKeys, ...LanguageKeys[]];
 };
