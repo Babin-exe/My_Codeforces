@@ -54,7 +54,7 @@ export async function uploadFile(
         }));
 
     return key;
-}
+};
 
 export async function getFile(bucket: string, key: string): Promise<string> {
 
@@ -64,4 +64,4 @@ export async function getFile(bucket: string, key: string): Promise<string> {
             Key: key
         }));
     return (await response.Body?.transformToString()) ?? "";
-}
+};

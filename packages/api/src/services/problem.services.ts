@@ -1,9 +1,14 @@
 import { db } from "../db/connection.ts";
-import { problems, problemVersions } from "../db/schema.ts";
-import { eq, and, or, isNull, gte, lte, ilike, countDistinct, asc, count } from "drizzle-orm";
+import { problems, problemVersions, submissions } from "../db/schema.ts";
+import { eq, and, or, isNull, gte, lte, ilike, asc, count } from "drizzle-orm";
 import { AppError } from "../utils/app-error.ts";
-import type { CreateProblemInput, ProblemIdParamSchema, SearchProblemsQuerySchema } from "../validators/problem.validators.ts";
+import type { CreateProblemInput, SearchProblemsQuerySchema } from "../validators/problem.validators.ts";
 import type { SubmissionRequestType } from "../validators/submission.validator.ts";
+import { getLanguage, getSupportedLanguageIds } from "@oj/shared";
+import { BUCKETS, uploadFile } from "../db/s3.ts";
+import { randomUUID } from "node:crypto"
+
+
 
 /*
 
@@ -191,11 +196,81 @@ export async function searchProblems(query: SearchProblemsQuerySchema) {
 
 
 
-export async function submitProblem(data: SubmissionRequestType) {
+export async function submitProblem(data: SubmissionRequestType, userId: string) {
+
+
+  const existingProblem = await db.query.problems.findFirst({
+    where: and(
+      eq(problems.id, data.problemId),
+      eq(problems.visibility, true),
+      eq(problems.status, "PUBLISHED"),
+      isNull(problems.deletedAt)
+    )
+  });
+
+  if (!existingProblem) {
+    throw new AppError(404, "Problem not found");
+  }
 
 
 
+  const existingProblemVersion = await db.query.problemVersions.findFirst({
+    where: and(
+      eq(problemVersions.problemId, existingProblem.id),
+      eq(problemVersions.isActive, true)
+    )
+  });
 
 
+  if (!existingProblemVersion) {
+    throw new AppError(404, "Problem version not found");
+  }
 
+  const supportedLanguages = getSupportedLanguageIds();
+  const selectedLanguage = supportedLanguages.find(l => l === data.language);
+  if (!selectedLanguage) {
+    throw new AppError(400, "Unsupported language");
+  }
+
+
+  const language = getLanguage(data.language);
+
+  if (!language) {
+    throw new AppError(400, "Unsupported language");
+  }
+
+  const submissionId = randomUUID();
+  const submissionKey = `${submissionId}/source${language.extension}`;
+
+  const uploadedSubmissionKey = await uploadFile(
+    BUCKETS.SUBMISSIONS,
+    submissionKey,
+    data.sourceCode,
+    "text/plain; charset=utf-8"
+  );
+
+
+  if (!uploadedSubmissionKey) {
+    throw new AppError(400, "Failed to upload the source code");
+  }
+
+  const insertedSubmission = await db.insert(submissions).values({
+    userId: userId,
+    problemId: existingProblem.id,
+    problemVersionId: existingProblemVersion.id,
+    language: data.language,
+    sourceCodeKey: uploadedSubmissionKey,
+    verdict: "PENDING",
+  }).returning();
+
+  if (!insertedSubmission) {
+    throw new AppError(400, "Submission Failed");
+  }
+
+
+  //Lets see what comes from the db first...
+  console.log(insertedSubmission);
+
+
+  return insertedSubmission;
 };

@@ -115,7 +115,7 @@ export const submissions = pgTable('submissions', {
     sourceCodeKey: varchar('source_code_key', { length: 256 }).notNull(),
     verdict: verdicts('verdict').notNull().default("PENDING"),
     timeMs: integer('time_ms'),
-    memoryKb: integer('memory_kb'),
+    memoryMb: integer('memory_mb'),
     compilerOutput: text('compiler_output'),
     runtimeOutput: text('runtime_output'),
     judgeVersion: varchar('judge_version', { length: 64 }),

@@ -107,12 +107,11 @@ export async function submitProblemHandler(req: Request, res: Response, next: Ne
 
     if (!req.user) { throw new AppError(401, "Not authenticated"); }
 
-
     const submissionInfo = req.body as SubmissionRequestType;
 
-    const result = await submitProblem(submissionInfo);
+    const result = await submitProblem(submissionInfo, req.user.id);
 
-    return res.status(200).json({ success: true, message: "Problem submitted successfully", data: result })
+    return res.status(201).json({ success: true, message: "Problem submitted successfully", data: result })
 
   } catch (error) { next(error); }
 }
