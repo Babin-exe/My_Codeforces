@@ -254,7 +254,10 @@ export async function submitProblem(data: SubmissionRequestType, userId: string)
     throw new AppError(400, "Failed to upload the source code");
   }
 
-  const insertedSubmission = await db.insert(submissions).values({
+
+
+  const [insertedSubmission] = await db.insert(submissions).values({
+    id: submissionId,
     userId: userId,
     problemId: existingProblem.id,
     problemVersionId: existingProblemVersion.id,
@@ -267,10 +270,6 @@ export async function submitProblem(data: SubmissionRequestType, userId: string)
     throw new AppError(400, "Submission Failed");
   }
 
-
-  //Lets see what comes from the db first...
-  console.log(insertedSubmission);
-
-
   return insertedSubmission;
 };
+
