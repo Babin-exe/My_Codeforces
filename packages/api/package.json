@@ -16,6 +16,7 @@
     "drizzle-orm": "^0.44.0",
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.3",
+    "kafkajs": "^2.2.4",
     "postgres": "^3.4.0",
     "zod": "^4.6.7"
   },

@@ -4,6 +4,7 @@ import { problemRouter } from "./routes/problem.route.ts";
 import { errorHandler } from "./middleware/error.middleware.ts";
 import cookieParser from "cookie-parser";
 import { initStorage } from "./db/s3.ts";
+import { initQueue } from "./db/kafka.ts";
 
 const app = express();
 app.use(express.json());
@@ -25,5 +26,6 @@ app.use(errorHandler);
 
 app.listen(PORT, async () => {
     await initStorage();
+    await initQueue();
     console.log(`Listening on port ${PORT}`);
 });

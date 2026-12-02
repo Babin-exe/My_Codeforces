@@ -2,6 +2,7 @@
 import { type Verdict } from "./verdicts.ts";
 import { type LanguageExecutionConfig, type LanguageKeys } from "./language.ts";
 
+
 export enum CheckerType {
     STANDARD = "STANDARD",        // Token/diff based comparison
     SPECIAL = "SPECIAL",          // Custom checker script
@@ -39,7 +40,7 @@ export interface SubmissionCreatedEvent
 
     problemId: string;
 
-    problemVersionId: number;
+    problemVersionId: string;
 
     language: LanguageKeys;
 
@@ -58,12 +59,12 @@ export interface SubmissionJudgedEvent
     verdict: Verdict;
 
     timeMs: number;
-    memoryKb: number;
+    memoryMb: number;
 
     compilerOutput: string | null;
     runtimeOutput: string | null;
 
-    problemVersionId: number;
+    problemVersionId: string;
 
     testCaseTotal: number;
     testCasePassed: number;
@@ -78,7 +79,7 @@ export interface RejudgeRequestedEvent extends BaseEvent<"REJUDGE_REQUESTED"> {
     type: "REJUDGE_REQUESTED";
     submissionId: string;
     problemId: string;
-    problemVersionId: number;
+    problemVersionId: string;
     requestedBy: string;
     reason: string;
 };
