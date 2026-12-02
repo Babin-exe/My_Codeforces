@@ -47,6 +47,8 @@ export async function initQueue() {
         await admin.disconnect();
     }
 
+    await producer.connect();
+
 };
 
 
@@ -54,6 +56,6 @@ export async function publishSubmissionCreated(event: SubmissionCreatedEvent) {
 
 
 
-    
+
 };
 
