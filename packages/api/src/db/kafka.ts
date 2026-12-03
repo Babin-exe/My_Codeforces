@@ -55,22 +55,20 @@ export async function initQueue() {
 export async function publishSubmissionCreated(event: SubmissionCreatedEvent) {
 
 
-    try {
-
-        const result = await producer.send({
-            topic: TOPICS.SUBMISSIONS_PENDING,
-            messages: [{
-                key: event.submissionId,
-                value: JSON.stringify(event)
-            }]
-        });
 
 
-        console.log("Event published successfully ", result);
+    const result = await producer.send({
+        topic: TOPICS.SUBMISSIONS_PENDING,
+        messages: [{
+            key: event.submissionId,
+            value: JSON.stringify(event)
+        }]
+    });
 
 
-    } catch (error) {
-        console.log("Error publishing submission created event ", error);
-    }
+    console.log("Event published successfully ", result);
+    return result;
+
+
 };
 

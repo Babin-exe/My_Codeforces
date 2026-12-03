@@ -24,8 +24,21 @@ app.get("/", (req, res) => {
 
 app.use(errorHandler);
 
-app.listen(PORT, async () => {
-    await initStorage();
-    await initQueue();
-    console.log(`Listening on port ${PORT}`);
-});
+async function startServer() {
+
+    try {
+
+        await initStorage();
+        await initQueue();
+
+        app.listen(PORT, async () => {
+            console.log(`Listening to port ${PORT}`);
+        })
+    } catch (error) {
+        console.log("Failed to start the server:", error);
+        process.exit(1);
+    }
+
+};
+
+startServer();

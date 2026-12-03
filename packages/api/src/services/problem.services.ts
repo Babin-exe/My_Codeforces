@@ -4,9 +4,10 @@ import { eq, and, or, isNull, gte, lte, ilike, asc, count } from "drizzle-orm";
 import { AppError } from "../utils/app-error.ts";
 import type { CreateProblemInput, SearchProblemsQuerySchema } from "../validators/problem.validators.ts";
 import type { SubmissionRequestType } from "../validators/submission.validator.ts";
-import { getLanguage, getSupportedLanguageIds } from "@oj/shared";
+import { CheckerType, getLanguage, getSupportedLanguageIds, type SubmissionCreatedEvent } from "@oj/shared";
 import { BUCKETS, uploadFile } from "../db/s3.ts";
 import { randomUUID } from "node:crypto"
+import { publishSubmissionCreated } from "../db/kafka.ts";
 
 
 
@@ -270,6 +271,51 @@ export async function submitProblem(data: SubmissionRequestType, userId: string)
     throw new AppError(400, "Submission Failed");
   }
 
-  return insertedSubmission;
+
+  // so now i have to finally create an event and publish it to the topic
+
+  const submissionEvent: SubmissionCreatedEvent = {
+
+    eventId: randomUUID(),
+    schemaVersion: 1,
+    traceId: randomUUID(),
+    createdAt: new Date().toISOString(),
+    type: "SUBMISSION_CREATED",
+    submissionId: insertedSubmission.id,
+    userId,
+    problemId: existingProblem.id,
+    problemVersionId: existingProblemVersion.id,
+    language: data.language,
+    sourceCodeKey: uploadedSubmissionKey,
+    executionConfig: {
+      timeLimitMs: existingProblemVersion.timeLimitMs,
+      memoryLimitMb: existingProblemVersion.memoryLimitMb,
+      outputLimitMb: existingProblemVersion.outputLimitMb,
+      checkerType: existingProblemVersion.checkerType as CheckerType,
+      checkerCustomScriptS3Key: existingProblemVersion.checkerScriptS3Key ?? undefined
+
+    }
+  };
+
+  try {
+
+    const result = await publishSubmissionCreated(submissionEvent);
+
+    console.log("result of the publish Submission created event ", result);
+
+    return insertedSubmission;
+
+  } catch (error) {
+
+
+    await db.update(submissions).set({
+      verdict: 'INTERNAL_ERROR'
+    }).where(and(
+      eq(submissions.id, insertedSubmission.id),
+      eq(submissions.verdict, "PENDING")));
+
+    throw new AppError(500, "Failed to queue submission");
+
+  }
 };
 
