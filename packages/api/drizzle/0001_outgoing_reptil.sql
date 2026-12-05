@@ -1,0 +1,1 @@
+ALTER TABLE "submissions" RENAME COLUMN "memory_kb" TO "memory_mb";
