@@ -89,12 +89,40 @@ export async function createProblem(input: CreateProblemInput, userId: string) {
 };
 
 
+
+
+/*
+Always remember the shape of data you want to send
+*/
+
 export async function getProblemBySlug(slug: string) {
 
   const problem = await db.query.problems.findFirst({
-    where: eq(problems.slug, slug),
+    where:
+      and(
+        eq(problems.slug, slug),
+        eq(problems.visibility, true),
+        eq(problems.status, "PUBLISHED"),
+        isNull(problems.deletedAt)
+      ),
     with: {
-      versions: true,
+      versions: {
+        where: eq(problemVersions.isActive, true),
+        limit: 1,
+        columns: {
+          id: true,
+          versionNumber: true,
+          title: true,
+          statement: true,
+          timeLimitMs: true,
+          memoryLimitMb: true,
+          outputLimitMb: true,
+          difficulty: true,
+          checkerType: true,
+          testCaseCount: true,
+          createdAt: true,
+        }
+      },
     }
   });
 
@@ -109,8 +137,33 @@ export async function getProblemById(id: string) {
 
 
   const problem = await db.query.problems.findFirst({
-    where: eq(problems.id, id),
-    with: { versions: true }
+    where:
+      and(
+        eq(problems.id, id),
+        eq(problems.status, "PUBLISHED"),
+        eq(problems.visibility, true),
+        isNull(problems.deletedAt)
+      ),
+    with: {
+      versions: {
+        where: eq(problemVersions.isActive, true),
+        limit: 1,
+        columns: {
+          id: true,
+          versionNumber: true,
+          title: true,
+          statement: true,
+          timeLimitMs: true,
+          memoryLimitMb: true,
+          outputLimitMb: true,
+          difficulty: true,
+          checkerType: true,
+          testCaseCount: true,
+          createdAt: true,
+
+        }
+      }
+    }
   });
 
   if (!problem) {
@@ -209,6 +262,8 @@ export async function submitProblem(data: SubmissionRequestType, userId: string)
     )
   });
 
+
+
   if (!existingProblem) {
     throw new AppError(404, "Problem not found");
   }
@@ -223,6 +278,8 @@ export async function submitProblem(data: SubmissionRequestType, userId: string)
   });
 
 
+
+
   if (!existingProblemVersion) {
     throw new AppError(404, "Problem version not found");
   }
@@ -234,11 +291,14 @@ export async function submitProblem(data: SubmissionRequestType, userId: string)
   }
 
 
+
   const language = getLanguage(data.language);
 
   if (!language) {
     throw new AppError(400, "Unsupported language");
   }
+
+
 
   const submissionId = randomUUID();
   const submissionKey = `${submissionId}/source${language.extension}`;
@@ -270,6 +330,8 @@ export async function submitProblem(data: SubmissionRequestType, userId: string)
   if (!insertedSubmission) {
     throw new AppError(400, "Submission Failed");
   }
+
+
 
 
   // so now i have to finally create an event and publish it to the topic

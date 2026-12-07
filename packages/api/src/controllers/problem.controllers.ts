@@ -109,9 +109,11 @@ export async function submitProblemHandler(req: Request, res: Response, next: Ne
 
     const submissionInfo = req.body as SubmissionRequestType;
 
+
+
     const result = await submitProblem(submissionInfo, req.user.id);
 
     return res.status(201).json({ success: true, message: "Problem submitted successfully", data: result })
 
   } catch (error) { next(error); }
-}
+};
