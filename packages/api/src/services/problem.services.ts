@@ -369,6 +369,8 @@ export async function submitProblem(data: SubmissionRequestType, userId: string)
 
   } catch (error) {
 
+    console.log("error in the publish submission created event ", error);
+
 
     await db.update(submissions).set({
       verdict: 'INTERNAL_ERROR'

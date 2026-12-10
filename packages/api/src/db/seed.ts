@@ -52,7 +52,7 @@ async function seed() {
     //Now lets create a problem data also 
     const [twoSumProblem] = await db.insert(problems).values({
         createdAt: new Date(),
-        slug: "two_sum",
+        slug: "two-sum",
         createdBy: author.id,
         visibility: true,
         status: "PUBLISHED",

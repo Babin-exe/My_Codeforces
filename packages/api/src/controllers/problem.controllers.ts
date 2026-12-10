@@ -13,9 +13,15 @@ export async function createProblemHandler(req: Request, res: Response, next: Ne
       throw new AppError(401, "Not authenticated");
     }
 
+    if (req.user.role !== "ADMIN") {
+      throw new AppError(403, "Unauthorised to create problem");
+    }
+
+
 
     const input = req.body as CreateProblemInput;
     const userId = req.user.id;
+
     const result = await createProblem(input, userId);
 
     return res.status(201).json({
