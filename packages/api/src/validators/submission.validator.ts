@@ -22,3 +22,11 @@ export const submissionValidationSchema = z.object({
 export type SubmissionRequestType = z.infer<typeof submissionValidationSchema>;
 
 
+
+export const submissionId = z.string().uuid();
+export type SubmissionIdType = z.infer<typeof submissionId>;
+
+
+export const submissionIdSchema = z.object({ id: submissionId });
+export type submissionIdSchemaType = z.infer<typeof submissionIdSchema>;
+

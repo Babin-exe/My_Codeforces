@@ -3,10 +3,10 @@ import { problems, problemVersions, submissions } from "../db/schema.ts";
 import { eq, and, or, isNull, gte, lte, ilike, asc, count } from "drizzle-orm";
 import { AppError } from "../utils/app-error.ts";
 import type { CreateProblemInput, SearchProblemsQuerySchema } from "../validators/problem.validators.ts";
-import type { SubmissionRequestType } from "../validators/submission.validator.ts";
+import type { SubmissionIdType, SubmissionRequestType } from "../validators/submission.validator.ts";
 import { CheckerType, getLanguage, getSupportedLanguageIds, type SubmissionCreatedEvent } from "@oj/shared";
 import { BUCKETS, uploadFile } from "../db/s3.ts";
-import { randomUUID } from "node:crypto"
+import { randomUUID, type UUID } from "node:crypto"
 import { publishSubmissionCreated } from "../db/kafka.ts";
 
 
@@ -28,7 +28,6 @@ import { publishSubmissionCreated } from "../db/kafka.ts";
   `tx` is a "transactional db" — same API, but tied to the transaction.
   
 */
-
 
 export async function createProblem(input: CreateProblemInput, userId: string) {
 
@@ -87,9 +86,6 @@ export async function createProblem(input: CreateProblemInput, userId: string) {
 
   return result;
 };
-
-
-
 
 /*
 Always remember the shape of data you want to send
@@ -383,3 +379,32 @@ export async function submitProblem(data: SubmissionRequestType, userId: string)
   }
 };
 
+
+export async function getSubmission(submissionId: SubmissionIdType) {
+
+  const userSubmission = await db.query.submissions.findFirst({
+    where: eq(submissions.id, submissionId),
+
+    columns: {
+      id: true,
+      userId: true,
+      problemId: true,
+      language: true,
+      verdict: true,
+      timeMs: true,
+      memoryMb: true,
+      compilerOutput: true,
+      runtimeOutput: true,
+      testCaseTotal: true,
+      testCasePassed: true,
+      createdAt: true
+    }
+
+  });
+
+  if (!userSubmission) {
+    throw new AppError(404, "Submission not found");
+  }
+  
+  return userSubmission;
+};

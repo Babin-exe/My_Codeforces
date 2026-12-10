@@ -1,8 +1,9 @@
 import type { Request, Response, NextFunction } from "express";
-import { createProblem, getProblemById, getProblemBySlug, searchProblems, submitProblem } from "../services/problem.services.ts";
+import { createProblem, getProblemById, getProblemBySlug, getSubmission, searchProblems, submitProblem } from "../services/problem.services.ts";
 import { AppError } from "../utils/app-error.ts";
 import type { CreateProblemInput, ProblemIdParamSchema, ProblemSlugParamSchema, SearchProblemsQuerySchema } from "../validators/problem.validators.ts";
-import type { SubmissionRequestType } from "../validators/submission.validator.ts";
+import type { submissionIdSchemaType, SubmissionIdType, SubmissionRequestType } from "../validators/submission.validator.ts";
+
 
 
 
@@ -122,4 +123,22 @@ export async function submitProblemHandler(req: Request, res: Response, next: Ne
     return res.status(201).json({ success: true, message: "Problem submitted successfully", data: result })
 
   } catch (error) { next(error); }
+};
+
+export async function getSubmissionHandler(req: Request<submissionIdSchemaType>, res: Response, next: NextFunction) {
+  try {
+
+    const result = await getSubmission(req.params.id);
+
+    return res.status(200).
+      json({
+        success: true,
+        message: "Submissions retrieved successfully",
+        data: result
+      });
+
+  } catch (error) {
+    next(error);
+  }
+
 };
