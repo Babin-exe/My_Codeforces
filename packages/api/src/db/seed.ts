@@ -59,7 +59,7 @@ async function seed() {
     }).onConflictDoNothing().returning();
 
 
-    const problem = twoSumProblem || await db.query.problems.findFirst({ where: (p, { eq }) => eq(p.slug, "two_sum") });
+    const problem = twoSumProblem || await db.query.problems.findFirst({ where: (p, { eq }) => eq(p.slug, "two-sum") });
 
     if (!problem) {
         throw new Error("Cannot insert or find any problem");
