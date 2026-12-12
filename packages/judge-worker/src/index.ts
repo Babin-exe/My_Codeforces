@@ -18,6 +18,12 @@ await consumer.subscribe({
     fromBeginning: true
 });
 
+await consumer.run({
+    eachMessage: async ({ topic, partition, message }) => {
+        const event = message.value?.toString();
+        console.log("This is some event : ", event);
+    },
+});
 
 
 
