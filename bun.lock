@@ -36,6 +36,7 @@
       "version": "0.0.1",
       "dependencies": {
         "@oj/shared": "workspace:*",
+        "kafkajs": "^2.2.4",
       },
     },
     "packages/shared": {
