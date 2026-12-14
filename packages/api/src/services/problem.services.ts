@@ -359,6 +359,8 @@ export async function submitProblem(data: SubmissionRequestType, userId: string)
 
     const result = await publishSubmissionCreated(submissionEvent);
 
+    
+
     console.log("result of the publish Submission created event ", result);
 
     return insertedSubmission;

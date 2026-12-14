@@ -7,6 +7,7 @@
   },
   "dependencies": {
     "@oj/shared": "workspace:*",
-    "kafkajs": "^2.2.4"
+    "kafkajs": "^2.2.4",
+    "zod": "^4.6.7"
   }
 }
