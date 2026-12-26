@@ -24,10 +24,13 @@ export const EventExecutionConfig = z.object({
     }
 
     return Boolean(data.checkerCustomScriptS3Key);
-}, {
-    message: "checkerCustomScriptS3Key is required for SPECIAL / INTERACTIVE checkers",
-    path: ["checkerCustomScriptS3Key"]
-}
+},
+    {
+        //error may happend due to standard + s3Key is present
+
+        message: "checkerCustomScriptS3Key is required for SPECIAL / INTERACTIVE checkers",
+        path: ["checkerCustomScriptS3Key"]
+    }
 );
 
 
