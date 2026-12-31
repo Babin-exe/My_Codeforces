@@ -1,12 +1,7 @@
 import { Kafka } from "kafkajs";
 import { TOPICS, type SubmissionCreatedEvent } from "@oj/shared";
 import { parseSubmissionCreatedEvent } from "./validators/event.validator";
-
-
-
-class PoisonError extends Error { };
-class InfraError extends Error { };
-class TransientError extends Error { };
+import { PoisonError, InfraError, TransientError } from "@oj/shared/src/errors.ts";
 
 
 
@@ -37,8 +32,9 @@ async function judgeWithRetry(event: SubmissionCreatedEvent) {
             }
 
 
-            //is this not infra failure ??? ........................
+            // Fail loud as InfraError so unknown errors aren't silently lost to DLQ
             if (!(error instanceof TransientError)) {
+                console.error("Unexpected error during judging", { submissionId: event.submissionId, attempt, error });
                 throw new InfraError(`Unexpected error during judging`, { cause: error });
             }
 
@@ -54,6 +50,8 @@ async function judgeWithRetry(event: SubmissionCreatedEvent) {
 
 
     }
+
+
 
     throw new Error("Unreachable retry state");
 
@@ -172,7 +170,12 @@ async function commitNextOffset(topic: string, partition: number, offset: string
 //This is a very fake function for now .......
 
 export async function judgeEvent(event: SubmissionCreatedEvent) {
+
+
+
     return { submissionId: event.submissionId, verdict: "AC" };
+
+
 };
 
 
@@ -209,3 +212,31 @@ worker process them
 
 */
 
+/*
+
+now when we are working with object storage for the overall judging process 
+
+
+
+Scenario 1 -> NoSuchKey , what to do ????
+we can classify this a poison Error 
+
+Scenario 2 ->  NoSuchBucket, AccessDenied,
+ InvalidAccessKeyId, SignatureDoesNotMatch, HTTP 401/403
+we can classify this as a Infra error
+
+
+HTTP 408, 429, 500, 502, 503, 504
+we can classify this as transient error
+
+TimeoutError, AbortError, ECONNRESET, ETIMEDOUT, ECONNREFUSED, EAI_AGAIN, EPIPE
+we can classify this as transient error
+
+
+Anything else leave unwrapped and throw so that it is treated as an InfraError 
+and also logged , (fail loud and fail often)
+
+
+
+
+*/
